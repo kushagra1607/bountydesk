@@ -51,13 +51,30 @@ export default function LandingPage() {
           submission, status, and payout — and generate clean reports that
           triagers actually accept.
         </p>
-        <div className="mt-8 flex justify-center gap-3">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/signup" className="btn-primary px-6 py-3 text-base">
             Start free — no card
           </Link>
-          <Link href="/login" className="btn-ghost px-6 py-3 text-base">
-            I have an account
-          </Link>
+          <a
+            href="https://youtu.be/p2BVkvgNtVU"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-ghost px-6 py-3 text-base"
+          >
+            ▶ Watch 90s demo
+          </a>
+        </div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted">
+          <a
+            href="https://github.com/kushagra1607/bountydesk"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-accent"
+          >
+            ★ Open source (AGPL-3.0)
+          </a>
+          <span>🔒 Row-level secured — your data is yours</span>
+          <span>💳 Free forever tier — no card required</span>
         </div>
       </section>
 
@@ -119,6 +136,59 @@ export default function LandingPage() {
               Go Pro
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* FAQ — handle the objections a hunter has before signing up */}
+      <section className="mx-auto max-w-3xl px-6 pb-20">
+        <h2 className="mb-8 text-center text-2xl font-bold">Questions hunters ask</h2>
+        <div className="space-y-4">
+          {[
+            {
+              q: "Why not just use a spreadsheet?",
+              a: "Spreadsheets work until ~50 reports, then they break: no status pipeline, no per-program payout math, no report templates, and you rebuild formulas every time. BountyDesk is purpose-built for the hunt.",
+            },
+            {
+              q: "Is my vulnerability data safe?",
+              a: "Every row is protected by Postgres Row-Level Security — enforced at the database, not just the UI — so you can only ever read or write your own data. The code is open source, so you can verify exactly how it works.",
+            },
+            {
+              q: "Is the free tier actually free?",
+              a: "Yes. 15 submissions, 5 programs, the full earnings dashboard and report builder — no card, no trial clock. Upgrade to Pro ($7/mo) only when you outgrow it.",
+            },
+            {
+              q: "Which platforms does it cover?",
+              a: "HackerOne, Bugcrowd, Intigriti, YesWeHack, Synack, and any private or direct program — all in one dashboard.",
+            },
+            {
+              q: "Can I self-host it?",
+              a: "Yes — it's open source under AGPL-3.0. Run your own instance, or use the hosted version and skip the setup.",
+            },
+          ].map((item) => (
+            <details key={item.q} className="card p-5">
+              <summary className="cursor-pointer font-semibold">{item.q}</summary>
+              <p className="mt-3 text-sm text-muted">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Closing CTA */}
+      <section className="mx-auto max-w-4xl px-6 pb-24 text-center">
+        <div className="card border-accent/40 p-10">
+          <h2 className="text-2xl font-bold sm:text-3xl">
+            Stop losing track of your bounties.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-muted">
+            Set up your first program in under a minute. Free forever tier — no
+            card required.
+          </p>
+          <Link
+            href="/signup"
+            className="btn-primary mt-7 inline-block px-8 py-3 text-base"
+          >
+            Start free
+          </Link>
         </div>
       </section>
 
