@@ -2,6 +2,7 @@ import { getAccount } from "@/lib/account";
 import type { Program } from "@/lib/types";
 import { deleteProgram } from "@/app/dashboard/actions";
 import ProgramForm from "@/components/ProgramForm";
+import DeleteProgramButton from "@/components/DeleteProgramButton";
 
 export default async function ProgramsPage() {
   const { supabase, user, plan, limits } = await getAccount();
@@ -42,12 +43,7 @@ export default async function ProgramsPage() {
                 </div>
                 <form action={deleteProgram}>
                   <input type="hidden" name="id" value={p.id} />
-                  <button
-                    className="text-xs text-muted hover:text-red-400"
-                    title="Delete program"
-                  >
-                    Delete
-                  </button>
+                  <DeleteProgramButton />
                 </form>
               </div>
               {p.url && (

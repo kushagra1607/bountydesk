@@ -1,13 +1,15 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 import { PLAN_LIMITS, type Plan } from "@/lib/constants";
 
 /**
- * Loads the signed-in user + their profile (plan). Redirects to /login
- * if there is no authenticated user. Use at the top of any app page.
+ * Loads the signed-in user + their profile (plan). Wrapped in React.cache()
+ * so DashboardLayout and nested Server Component pages share a single auth +
+ * profile round-trip per request instead of querying Supabase twice.
  */
-export async function getAccount() {
+export const getAccount = cache(async () => {
   // Before Supabase is configured, send users to /login which renders a
   // clear setup notice instead of throwing a 500.
   if (!isSupabaseConfigured()) redirect("/login");
@@ -20,11 +22,12 @@ export async function getAccount() {
 
   if (!user) redirect("/login");
 
-  let { data: profile } = await supabase
+  const profileRes = await supabase
     .from("profiles")
-    .select("*")
+    .select("id, email, plan, paddle_customer_id, paddle_subscription_id, created_at")
     .eq("id", user.id)
-    .single<Profile>();
+    .single();
+  let profile = (profileRes.data ?? null) as Profile | null;
 
   // Safety net: if the trigger didn't create a profile, make one now.
   if (!profile) {
@@ -44,4 +47,4 @@ export async function getAccount() {
   const plan: Plan = profile.plan === "pro" ? "pro" : "free";
 
   return { supabase, user, profile, plan, limits: PLAN_LIMITS[plan] };
-}
+});

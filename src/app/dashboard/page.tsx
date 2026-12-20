@@ -67,9 +67,9 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold">Dashboard</h1>
-        <Link href="/dashboard/submissions" className="btn-primary">
+        <Link href="/dashboard/submissions" prefetch={false} className="btn-primary">
           + New submission
         </Link>
       </div>
@@ -90,6 +90,7 @@ export default async function DashboardPage() {
           </p>
           <Link
             href="/dashboard/submissions"
+            prefetch={false}
             className="btn-primary mt-4 inline-block"
           >
             Add a submission

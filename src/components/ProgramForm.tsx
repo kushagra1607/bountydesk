@@ -1,12 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { createProgram, type ActionState } from "@/app/dashboard/actions";
 import { PLATFORMS } from "@/lib/constants";
 
 export default function ProgramForm({ atLimit }: { atLimit: boolean }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState<ActionState, FormData>(
@@ -18,18 +17,18 @@ export default function ProgramForm({ atLimit }: { atLimit: boolean }) {
     if (state.ok) {
       formRef.current?.reset();
       setOpen(false);
-      router.refresh();
     }
-  }, [state, router]);
+  }, [state]);
 
   if (atLimit) {
     return (
-      <a
+      <Link
         href="/dashboard/billing"
+        prefetch={false}
         className="btn-ghost border-accent/40 text-accent"
       >
         Program limit reached — Upgrade
-      </a>
+      </Link>
     );
   }
 
