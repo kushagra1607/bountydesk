@@ -19,22 +19,24 @@ export default function SiteFooter() {
             src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1169924&theme=dark&t=1781254699316"
             width={200}
             height={43}
+            loading="lazy"
+            decoding="async"
           />
         </a>
         <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <Link href="/pricing" className="hover:text-accent">
+          <Link href="/pricing" prefetch={false} className="hover:text-accent">
             Pricing
           </Link>
-          <Link href="/security" className="hover:text-accent">
+          <Link href="/security" prefetch={false} className="hover:text-accent">
             Security
           </Link>
-          <Link href="/terms" className="hover:text-accent">
+          <Link href="/terms" prefetch={false} className="hover:text-accent">
             Terms of Service
           </Link>
-          <Link href="/privacy" className="hover:text-accent">
+          <Link href="/privacy" prefetch={false} className="hover:text-accent">
             Privacy Policy
           </Link>
-          <Link href="/refund" className="hover:text-accent">
+          <Link href="/refund" prefetch={false} className="hover:text-accent">
             Refund Policy
           </Link>
         </nav>

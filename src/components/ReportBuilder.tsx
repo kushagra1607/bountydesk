@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   SEVERITIES,
@@ -90,7 +91,7 @@ export default function ReportBuilder({
   pickers: Picker[];
 }) {
   const [f, setF] = useState<Fields>(EMPTY);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<false | true | "error">(false);
   const md = useMemo(() => buildMarkdown(f), [f]);
 
   function set<K extends keyof Fields>(k: K, v: Fields[K]) {
@@ -104,8 +105,24 @@ export default function ReportBuilder({
   }
 
   async function copy() {
-    await navigator.clipboard.writeText(md);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(md);
+      setCopied(true);
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = md;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        setCopied(true);
+      } catch {
+        setCopied("error");
+      }
+    }
     setTimeout(() => setCopied(false), 1500);
   }
 
@@ -225,31 +242,37 @@ export default function ReportBuilder({
 
         {/* Preview */}
         <div className="card flex flex-col p-5">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold">Markdown</h2>
-            <div className="flex gap-2">
-              <button onClick={copy} className="btn-ghost text-xs">
-                {copied ? "Copied!" : "Copy"}
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={copy}
+                className="btn-ghost min-h-[36px] whitespace-nowrap text-xs active:scale-95"
+              >
+                {copied === "error" ? "Copy failed" : copied ? "Copied!" : "Copy"}
               </button>
               {canExport ? (
                 <button
+                  type="button"
                   onClick={download}
-                  className="btn-primary text-xs"
+                  className="btn-primary min-h-[36px] whitespace-nowrap text-xs active:scale-95"
                 >
                   Download .md
                 </button>
               ) : (
-                <a
+                <Link
                   href="/dashboard/billing"
-                  className="btn-ghost border-accent/40 text-xs text-accent"
+                  prefetch={false}
+                  className="btn-ghost min-h-[36px] border-accent/40 text-xs text-accent"
                   title="Pro feature"
                 >
                   Export .md (Pro)
-                </a>
+                </Link>
               )}
             </div>
           </div>
-          <pre className="flex-1 overflow-auto whitespace-pre-wrap rounded-lg bg-surface-2 p-4 font-mono text-xs leading-relaxed">
+          <pre className="max-w-full flex-1 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface-2 p-4 font-mono text-xs leading-relaxed">
             {md}
           </pre>
         </div>

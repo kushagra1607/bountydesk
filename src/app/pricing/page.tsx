@@ -33,7 +33,7 @@ export default function PricingPage() {
               <li>✓ Earnings dashboard</li>
               <li>✓ Report builder (copy to clipboard)</li>
             </ul>
-            <Link href="/signup" className="btn-ghost mt-6 block text-center">
+            <Link href="/signup" prefetch={false} className="btn-ghost mt-6 block text-center">
               Start free
             </Link>
           </div>
@@ -53,7 +53,7 @@ export default function PricingPage() {
               <li>✓ Full analytics history</li>
               <li>✓ Priority on new features</li>
             </ul>
-            <Link href="/signup" className="btn-primary mt-6 block text-center">
+            <Link href="/signup" prefetch={false} className="btn-primary mt-6 block text-center">
               Go Pro
             </Link>
           </div>
@@ -64,7 +64,7 @@ export default function PricingPage() {
           Merchant of Record. Any applicable sales tax or VAT is shown at
           checkout. You can cancel future renewals at any time from your billing
           settings. See our{" "}
-          <Link href="/refund" className="text-accent hover:underline">
+          <Link href="/refund" prefetch={false} className="text-accent hover:underline">
             refund policy
           </Link>{" "}
           for details.

@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import {
   createSubmission,
   updateSubmission,
@@ -178,7 +178,6 @@ function CreateForm({
   programs: Program[];
   onDone: () => void;
 }) {
-  const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState<ActionState, FormData>(
     createSubmission,
@@ -188,9 +187,8 @@ function CreateForm({
     if (state.ok) {
       formRef.current?.reset();
       onDone();
-      router.refresh();
     }
-  }, [state, onDone, router]);
+  }, [state, onDone]);
 
   return (
     <form ref={formRef} action={action} className="card space-y-3 p-5">
@@ -199,11 +197,11 @@ function CreateForm({
       <div className="flex gap-2">
         <button
           disabled={pending}
-          className="btn-primary disabled:opacity-50"
+          className="btn-primary min-h-[38px] disabled:opacity-50 active:scale-[0.98]"
         >
           {pending ? "Saving…" : "Save submission"}
         </button>
-        <button type="button" onClick={onDone} className="btn-ghost">
+        <button type="button" onClick={onDone} className="btn-ghost min-h-[38px]">
           Cancel
         </button>
       </div>
@@ -220,7 +218,6 @@ function EditForm({
   sub: SubmissionWithProgram;
   onDone: () => void;
 }) {
-  const router = useRouter();
   const [state, action, pending] = useActionState<ActionState, FormData>(
     updateSubmission,
     {},
@@ -228,9 +225,8 @@ function EditForm({
   useEffect(() => {
     if (state.ok) {
       onDone();
-      router.refresh();
     }
-  }, [state, onDone, router]);
+  }, [state, onDone]);
 
   return (
     <form action={action} className="space-y-3 border-t border-border p-4">
@@ -240,11 +236,11 @@ function EditForm({
       <div className="flex gap-2">
         <button
           disabled={pending}
-          className="btn-primary disabled:opacity-50"
+          className="btn-primary min-h-[38px] disabled:opacity-50 active:scale-[0.98]"
         >
           {pending ? "Saving…" : "Update"}
         </button>
-        <button type="button" onClick={onDone} className="btn-ghost">
+        <button type="button" onClick={onDone} className="btn-ghost min-h-[38px]">
           Cancel
         </button>
       </div>
@@ -265,26 +261,43 @@ export default function SubmissionsManager({
   used: number;
   limit: string;
 }) {
-  const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [, startDeleteTransition] = useTransition();
+
+  function handleDelete(id: string) {
+    if (deletingId === id) return;
+    setDeletingId(id);
+    const fd = new FormData();
+    fd.set("id", id);
+    startDeleteTransition(async () => {
+      try {
+        await deleteSubmission(fd);
+      } finally {
+        setDeletingId(null);
+      }
+    });
+  }
 
   return (
-    <div>
-      <div className="mb-2 flex items-center justify-between">
+    <div className="min-w-0">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold">Submissions</h1>
         {atLimit ? (
-          <a
+          <Link
             href="/dashboard/billing"
+            prefetch={false}
             className="btn-ghost border-accent/40 text-accent"
           >
             Limit reached — Upgrade
-          </a>
+          </Link>
         ) : (
           !adding && (
             <button
+              type="button"
               onClick={() => setAdding(true)}
-              className="btn-primary"
+              className="btn-primary min-h-[38px] active:scale-[0.98]"
             >
               + New submission
             </button>
@@ -312,10 +325,10 @@ export default function SubmissionsManager({
         <div className="space-y-2">
           {submissions.map((s) => (
             <div key={s.id} className="card overflow-hidden">
-              <div className="flex flex-wrap items-center gap-3 p-4">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2.5 p-3.5 sm:gap-3 sm:p-4">
+                <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                   <p className="truncate font-medium">{s.title}</p>
-                  <p className="text-xs text-muted">
+                  <p className="truncate text-xs text-muted">
                     {s.programs?.name ?? "No program"} · {s.vuln_type}
                     {s.submitted_at ? ` · ${s.submitted_at}` : ""}
                   </p>
@@ -333,30 +346,28 @@ export default function SubmissionsManager({
                     STATUS_COLOR[s.status as Status] ?? STATUS_COLOR.Draft
                   }
                 />
-                <span className="w-20 text-right text-sm tabular-nums">
+                <span className="ml-auto text-right text-sm tabular-nums sm:ml-0 sm:w-20">
                   {Number(s.bounty_amount) > 0
                     ? `$${Number(s.bounty_amount).toLocaleString()}`
                     : "—"}
                 </span>
                 <button
+                  type="button"
                   onClick={() =>
                     setEditId(editId === s.id ? null : s.id)
                   }
-                  className="text-xs text-muted hover:text-foreground"
+                  className="min-h-[32px] px-1.5 text-xs text-muted hover:text-foreground"
                 >
                   {editId === s.id ? "Close" : "Edit"}
                 </button>
-                <form
-                  action={async (fd) => {
-                    await deleteSubmission(fd);
-                    router.refresh();
-                  }}
+                <button
+                  type="button"
+                  disabled={deletingId === s.id}
+                  onClick={() => handleDelete(s.id)}
+                  className="min-h-[32px] px-1.5 text-xs text-muted hover:text-red-400 disabled:opacity-50"
                 >
-                  <input type="hidden" name="id" value={s.id} />
-                  <button className="text-xs text-muted hover:text-red-400">
-                    Delete
-                  </button>
-                </form>
+                  {deletingId === s.id ? "Deleting…" : "Delete"}
+                </button>
               </div>
               {editId === s.id && (
                 <EditForm

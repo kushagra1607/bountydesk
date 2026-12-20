@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import posthog from "posthog-js";
+import { captureEvent, identifyUser } from "@/components/PostHogProvider";
 
 const configured = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -62,7 +62,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
           return;
         }
         // Track signup event
-        posthog.capture("user_signed_up", { email });
+        captureEvent("user_signed_up", { email });
       } catch {
         setLoading(false);
         setError("Could not reach the server. Please try again.");
@@ -83,8 +83,8 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     }
 
     // Identify user in PostHog
-    posthog.identify(email, { email });
-    if (mode === "login") posthog.capture("user_logged_in", { email });
+    identifyUser(email, { email });
+    if (mode === "login") captureEvent("user_logged_in", { email });
 
     router.push(next);
     router.refresh();

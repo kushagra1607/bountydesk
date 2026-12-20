@@ -10,11 +10,12 @@ export default async function DashboardLayout({
   const { user, plan } = await getAccount();
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl">
+    <div className="mx-auto flex min-h-screen w-full max-w-6xl overflow-x-hidden">
       <aside className="hidden w-56 shrink-0 flex-col justify-between border-r border-border p-4 sm:flex">
         <div>
           <Link
             href="/dashboard"
+            prefetch={false}
             className="mb-6 block font-mono text-base font-bold"
           >
             <span className="text-accent">~/</span>bountydesk
@@ -33,16 +34,28 @@ export default async function DashboardLayout({
         </div>
       </aside>
 
-      <main className="flex-1 px-5 py-6 sm:px-8">
+      <main className="min-w-0 max-w-full flex-1 overflow-x-hidden px-4 py-5 sm:px-8 sm:py-6">
         {/* Mobile top bar */}
-        <div className="mb-4 flex items-center justify-between sm:hidden">
-          <Link href="/dashboard" className="font-mono font-bold">
+        <div className="mb-3 flex items-center justify-between sm:hidden">
+          <Link href="/dashboard" prefetch={false} className="font-mono font-bold">
             <span className="text-accent">~/</span>bountydesk
           </Link>
-          <form action="/auth/signout" method="post">
-            <button className="text-sm text-muted">Sign out</button>
-          </form>
+          <div className="flex items-center gap-3">
+            <span
+              className={`inline-block rounded-full border px-2 py-0.5 text-[10px] ${
+                plan === "pro"
+                  ? "border-accent/40 bg-accent/10 text-accent"
+                  : "border-border text-muted"
+              }`}
+            >
+              {plan === "pro" ? "PRO" : "FREE"}
+            </span>
+            <form action="/auth/signout" method="post">
+              <button className="py-1 text-sm text-muted">Sign out</button>
+            </form>
+          </div>
         </div>
+        <AppNav plan={plan} variant="mobile" />
         {children}
       </main>
     </div>

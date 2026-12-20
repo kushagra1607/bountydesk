@@ -34,6 +34,15 @@ body {
   scrollbar-color: var(--border) transparent;
 }
 
+/* Eliminate 300ms mobile tap delay and ensure crisp active feedback */
+a,
+button,
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+
 @layer utilities {
   .card {
     background: var(--surface);
